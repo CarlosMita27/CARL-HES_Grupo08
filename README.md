@@ -8,7 +8,7 @@ Seguimiento de Valorizaciones y consume la base de datos `hes_spcc` en MySQL 8.0
 
 Todos los datos son ficticios y se usan solo con fines académicos.
 
-**Versión 1.0.**
+**Versión 1.1.**
 
 ## Tecnologías
 
@@ -21,16 +21,17 @@ Todos los datos son ficticios y se usan solo con fines académicos.
 | Interfaz | HTML y CSS propios, sin frameworks de CSS |
 | Servidor web | Servidor incorporado de PHP (o Apache de XAMPP) |
 | Lanzador para Windows | `CARL-HES.exe`, escrito en C con la API de Windows (carpeta `lanzador`) |
+| Distribución | Carpeta portable con PHP y MySQL 8.0 incluidos: se abre con un solo doble clic |
 
 El aplicativo no usa frameworks ni ORM: abre la conexión con `new mysqli(...)` y ejecuta cada operación con
 `CALL procedimiento(?, ...)` en una sentencia preparada. No lee ni modifica tablas directamente.
 
 ## Requisitos
 
-- Windows 10 u 11 de 64 bits (para el ejecutable) o cualquier sistema con PHP.
-- MySQL Server 8.0 (servicio `MySQL80`, puerto 3306). MySQL Workbench es opcional.
-- PHP 7.4 o superior con la extensión `mysqli`. En Windows sirve el PHP de XAMPP; no es necesario iniciar Apache ni
-  MySQL de XAMPP.
+- **Para usar el ejecutable:** Windows 10 u 11 de 64 bits y Microsoft Edge o Google Chrome. No hace falta instalar
+  MySQL, XAMPP ni ningún entorno de programación: la carpeta del ejecutable trae PHP y MySQL 8.0 portables.
+- **Para ejecutar el código fuente:** PHP 7.4 o superior con la extensión `mysqli` y MySQL Server 8.0 (puerto 3306).
+  MySQL Workbench es opcional.
 
 ## Instalación de la base de datos
 
@@ -55,20 +56,30 @@ lo que la instalación siempre parte de cero. El script consolidado reúne los s
 
 ## Ejecución
 
-- **Ejecutable (Windows):** doble clic en `CARL-HES.exe`. El lanzador busca PHP (carpeta `php` junto al ejecutable,
-  XAMPP o la variable PATH), inicia el servidor de PHP en un puerto libre entre 8080 y 8099 y abre el aplicativo en
-  una ventana propia de Microsoft Edge o Google Chrome. Al cerrar la ventana, detiene el servidor.
-- **Archivo de respaldo:** `Iniciar_CARL-HES.bat` inicia el servidor de PHP de XAMPP en `http://127.0.0.1:8080`.
+- **Ejecutable (Windows), un solo doble clic:** abra el acceso directo `CARL-HES`. El lanzador:
+  1. Inicia el MySQL portable de la carpeta `mysql` en un puerto libre entre 3307 y 3330. La primera vez crea la base
+     `hes_spcc` con el script consolidado (tarda alrededor de un minuto y muestra un aviso). Los datos se guardan en
+     `%LOCALAPPDATA%\CARL-HES\mysql_data`.
+  2. Comprueba que el usuario `app_hes` pueda entrar; si no, vuelve a cargar la base.
+  3. Inicia el servidor de PHP en un puerto libre entre 8080 y 8099 y abre el aplicativo en una ventana propia de
+     Microsoft Edge o Google Chrome.
+  4. Al cerrar la ventana, detiene PHP y apaga MySQL de forma ordenada.
+- **Archivo de respaldo:** `Iniciar CARL-HES (respaldo).bat` hace lo mismo, pero abre el aplicativo en el navegador
+  predeterminado.
+- **Preparar la carpeta portable:** `Preparar PHP portable.bat` y `Preparar MySQL portable.bat` (carpeta `distribucion`)
+  copian el PHP de XAMPP y el MySQL Server 8.0 instalados a la carpeta del ejecutable. Se usan una sola vez, al armar la
+  distribución.
 - **Apache de XAMPP:** copie la carpeta a `C:\xampp\htdocs\carl-hes`, inicie Apache y abra
   `http://localhost/carl-hes`.
 
-Los datos de conexión están en `config/config.php`.
+Los datos de conexión están en `config/config.php`. El lanzador indica el puerto del MySQL portable en la variable
+de entorno `CARL_HES_DB_PUERTO`; si no existe, el aplicativo usa el puerto 3306.
 
 ## Credenciales de prueba
 
 | Dato | Valor |
 |---|---|
-| Servidor y puerto | `127.0.0.1`, `3306` |
+| Servidor y puerto | `127.0.0.1`; puerto 3307 o el siguiente libre con el ejecutable, 3306 con un MySQL propio |
 | Base de datos | `hes_spcc` |
 | Usuario del aplicativo | `app_hes` (solo permiso `EXECUTE`) |
 | Contraseña | `HesApp2026#` |
@@ -90,7 +101,7 @@ Acceso a datos                      app/datos/*.php  →  un método por procedi
    │
    ▼
 Conexión nativa (mysqli)            app/Conexion.php  →  CALL sp_...(?, ?)
-   │  TCP 3306, usuario app_hes (solo EXECUTE)
+   │  TCP 3307 (MySQL portable), usuario app_hes (solo EXECUTE)
    ▼
 MySQL 8.0 · base hes_spcc           procedimientos, triggers y tablas
 ```
@@ -221,8 +232,14 @@ HES, la baja se registra con el estado `Anulada`.
 | 0.3 | Conexión y prueba de conexión, inicio, búsqueda de contratistas y de HES, detalle de HES, reporte 1, eliminación lógica y usuario con permiso solo de ejecución |
 | 0.7 | Registro, edición y eliminación lógica de contratistas, contratos, analistas y centros de costo; registro, edición, cambio de estado y anulación de HES; observaciones; triggers de validación |
 | 1.0 | Trece reportes, trabajadores, inspecciones, script con más datos, lanzador `CARL-HES.exe`, manual de usuario y memoria descriptiva |
+| 1.1 | Ejecutable de un solo doble clic: MySQL 8.0 portable incluido, creación automática de la base, aviso de carga y apagado ordenado |
 
 ## Autores
 
-Grupo 08: Jenifer Huanca Huamani, André Lazo Villavicencio, José Lima Filinich, Gustavo Melo Aranibar y
-Carlos Mita Mamani.
+Grupo 08 de práctica:
+
+- Huanca Huamani, Jenifer Yeremi
+- Lazo Villavicencio, André Fabricio
+- Lima Filinich, Jose Francisco
+- Melo Aranibar, Gustavo Sebastian
+- Mita Mamani, Carlos Alberto
